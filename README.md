@@ -1,100 +1,109 @@
 # Vercel AI Gateway Usage
 
-Home Assistant custom integration that polls **Vercel AI Gateway** credits for each API key and exposes two USD sensors:
+A Home Assistant custom integration that shows how much credit each **Vercel AI Gateway** API key has left and how much it has spent, as two USD sensors.
 
-| Sensor | Description | `state_class` |
-|---|---|---|
-| `sensor.<name>_balance` | Remaining credit balance | `total` |
-| `sensor.<name>_total_used` | Total credits used | `total` |
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![GitHub Release](https://img.shields.io/github/v/release/Wereling1992/ha-vercel-ai-gateway-usage)](https://github.com/Wereling1992/ha-vercel-ai-gateway-usage/releases)
+[![License](https://img.shields.io/github/license/Wereling1992/ha-vercel-ai-gateway-usage.svg)](LICENSE)
 
-Both sensors use `device_class: monetary`, `unit_of_measurement: USD` and a suggested display precision of 2 decimals.
+- **Data source:** <https://ai-gateway.vercel.sh/v1/credits>
+- **Runs with:** Home Assistant, set up from the UI (no YAML)
 
-- UI-only setup (config flow, no YAML)
-- One Config Entry per API key; add as many keys as you need
-- API key is verified against `GET https://ai-gateway.vercel.sh/v1/credits` before the entry is created
-- Adjustable polling interval (default 300 seconds, minimum 60 seconds)
-- Reloads automatically when options change
+## Features
+
+- **One device per API key**: every key you add gets its own device and its own pair of sensors, so you can watch several projects side by side.
+- **Two USD sensors**: *Balance* (credit left) and *Total Used* (credit spent), both with `device_class: monetary`, unit `USD` and two decimals.
+- **Key checked before it is saved**: the integration calls Vercel AI Gateway with the key during setup, so a wrong key is rejected straight away instead of failing later.
+- **Adjustable polling**: every 300 seconds by default, minimum 60 seconds.
+- **Changes apply immediately**: saving a new interval reloads the entry, so polling switches over without a restart.
+- **UI-only setup**: no YAML, one config entry per key.
 
 ## Installation
 
-### HACS (custom repository)
+### HACS (Recommended)
 
-1. In Home Assistant, open **HACS → Integrations**.
-2. Click the three-dot menu → **Custom repositories**.
-3. Add repository URL `https://github.com/Wereling1992/ha-vercel-ai-gateway-usage` with category **Integration**.
-4. Search for **Vercel AI Gateway Usage** and install it.
-5. Restart Home Assistant.
-
-### Manual
-
-1. Copy the `custom_components/vercel_ai_gateway_usage` folder into your Home Assistant configuration directory:
-
-   ```bash
-   cp -r custom_components/vercel_ai_gateway_usage /config/custom_components/
+1. Open **HACS** → **Integrations**
+2. Click the three dots (⋮) → **Custom repositories**
+3. Add the following repository and select category **Integration**:
    ```
+   https://github.com/Wereling1992/ha-vercel-ai-gateway-usage
+   ```
+4. Search for **Vercel AI Gateway Usage** and download it
+5. Restart Home Assistant
+6. Go to **Settings → Devices & Services → Add Integration** and search for **Vercel AI Gateway Usage**
 
-2. Restart Home Assistant.
+### Manual Installation
+
+1. Download the latest [Release](https://github.com/Wereling1992/ha-vercel-ai-gateway-usage/releases)
+2. Copy the `custom_components/vercel_ai_gateway_usage` folder into your Home Assistant `config/custom_components/` directory
+3. Restart Home Assistant
+4. Add the integration from the UI
 
 ## Configuration
 
-1. Go to **Settings → Devices & Services → Add Integration**.
-2. Search for **Vercel AI Gateway Usage**.
-3. Fill in the form:
-   - **Name** (required): device name, e.g. `Vercel AI Gateway`. The default entity IDs become `sensor.<name>_balance` and `sensor.<name>_total_used`.
-   - **API key** (required, masked): your Vercel AI Gateway API key. It is stored only in the Home Assistant config entry.
-   - **Scan interval (seconds)** (optional, default `300`, minimum `60`).
-4. Click **Submit**. The key is checked with a real request to Vercel AI Gateway:
-   - HTTP 401/403 → **Invalid API key**
-   - Timeout / network error / 5xx → **Could not connect**
-   - Success → the entry and both sensors are created.
+Go to **Settings → Devices & Services → Add Integration**, search for **Vercel AI Gateway Usage**, then fill in:
 
-To add another key, repeat the steps above. Each entry creates its own device and pair of sensors.
+- **Name**: shown as the device name, default *Vercel AI Gateway*. It decides the entity IDs, e.g. `sensor.vercel_ai_gateway_balance`.
+- **API key**: your Vercel AI Gateway key. It is stored only in the Home Assistant config entry, never in the logs or in files.
+- **Scan interval (seconds)**: how often to poll, default `300`, minimum `60`.
 
-### Changing the polling interval
+The key is checked with a real request before the entry is created:
 
-Go to **Settings → Devices & Services → Vercel AI Gateway Usage → Configure** on the entry, change **Scan interval (seconds)** and save. The entry reloads immediately and the coordinator uses the new interval. Values below 60 seconds are rejected.
+| Result | What you see |
+|---|---|
+| Key rejected (HTTP 401/403) | *Invalid API key* |
+| Timeout, network error or any other HTTP status | *Could not connect to Vercel AI Gateway* |
+| Response missing `balance` or `total_used` | *Vercel AI Gateway returned an unexpected response* |
+| Interval below 60 | *Scan interval must be at least 60 seconds* |
 
-## Options reference
+To watch another key, repeat the steps above: each entry creates its own device and sensors.
 
-| Option | Default | Minimum | Notes |
-|---|---|---|---|
-| `name` | `Vercel AI Gateway` | — | Config flow only; shown as the device name |
-| `api_key` | — | — | Config flow only; never written to logs or files |
-| `scan_interval` | `300` | `60` | Seconds; editable in config flow and options flow |
+To change the interval afterwards, open **Settings → Devices & Services → Vercel AI Gateway Usage → Configure**, set a new value and save. The entry reloads immediately.
 
-## Error handling and behaviour
+## Sensors
 
-- **401/403 (invalid key)**: config flow shows an explicit error and creates no entry. If it happens while running, the coordinator update fails, both sensors become `unavailable` and a warning is logged; Home Assistant keeps running and polling continues.
-- **Network timeout / 5xx**: request timeout is 30 seconds. The coordinator raises `UpdateFailed`, sensors become `unavailable`, and the next successful scan restores values automatically.
-- **Missing or non-numeric JSON fields**: treated as a bad response (including numeric strings that cannot be converted to a finite float). Sensors become `unavailable` and a warning log lists the keys actually received.
-- **Unexpected response schema** (for example `token_pass` or new fields): known fields `balance` and `total_used` are still read; unknown fields are ignored and logged at debug level.
-- **String to float**: real API values are JSON strings such as `"3.224678569"`; they are converted to floats and displayed with 2 decimals.
-- **Reload / restart**: entities are restored by their stable `unique_id` (`<entry_id>_balance`, `<entry_id>_total_used`), so history continues. Renaming the entry or entity does not change the `unique_id`.
+| Entity | Meaning |
+|---|---|
+| `sensor.<name>_balance` | Credit left on this key |
+| `sensor.<name>_total_used` | Credit spent with this key |
 
-The API key is never logged, written to files, or included in error messages. Request failures log only the HTTP status or error type.
+Both sensors use `device_class: monetary`, unit `USD`, a suggested display precision of two decimals and `state_class: total`. With the default name they are `sensor.vercel_ai_gateway_balance` and `sensor.vercel_ai_gateway_total_used`.
 
-## Development and tests
+Vercel returns these values as strings (for example `"3.224678569"`); the integration converts them to numbers, so automations and the history graph work normally.
 
-Tests use `pytest-homeassistant-custom-component` and `pytest-asyncio` (`asyncio_mode = auto`):
+## Automation Example
 
-```bash
-pytest -q
+Notify when the balance drops below 5 USD:
+
+```yaml
+automation:
+  - alias: "Vercel AI Gateway low balance"
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.vercel_ai_gateway_balance
+        below: 5
+    action:
+      - service: notify.notify
+        data:
+          message: "Vercel AI Gateway balance is below 5 USD"
 ```
 
-The recorded Phase 0 response from the live endpoint (no credentials in it) is stored at `tests/fixtures/credits_response.json`:
+## Troubleshooting
 
-```json
-{"balance":"3.224678569","token_pass":null,"total_used":"15.0622703138"}
+- **Sensors show `unavailable`**: the last poll failed. Check that Home Assistant can reach `ai-gateway.vercel.sh` and that the key is still valid; the next successful poll restores the values on its own.
+- **`Invalid API key` while adding**: the key was rejected by Vercel AI Gateway. Copy it again from the Vercel dashboard, without spaces.
+- **Values do not change**: the poll interval is longer than you expect, or the key really is unused. Check the interval under **Configure**.
+- **A new field appears in the response**: unknown fields are ignored, so the sensors keep working and the field name is only written to the debug log.
+
+Enable debug logging for the integration:
+
+```yaml
+logger:
+  default: info
+  logs:
+    custom_components.vercel_ai_gateway_usage: debug
 ```
-
-Observed on 2026-12-22 with HTTP 200 and `Content-Type: application/json`: `balance` and `total_used` are JSON strings, and `token_pass` is present with value `null`. The integration reads only the two known fields and ignores `token_pass` (the `token_pass` sensor is intentionally out of scope for 1.0.0).
-
-## Credits
-
-- [Vercel AI Gateway](https://vercel.com/ai-gateway) for the credits API.
-- Naming and structure follow the team's existing usage integrations `ha-claude-usage` and `ha-codex-usage`.
-- Built on Home Assistant's `DataUpdateCoordinator`, `CoordinatorEntity` and config/options flow patterns.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
