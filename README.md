@@ -9,6 +9,8 @@ A Home Assistant custom integration that shows how much credit each **Vercel AI 
 - **Data source:** <https://ai-gateway.vercel.sh/v1/credits>
 - **Runs with:** Home Assistant, set up from the UI (no YAML)
 
+Documentation is also available in [繁體中文](README.zh-HK.md).
+
 ## Features
 
 - **One device per API key**: every key you add gets its own device and its own pair of sensors, so you can watch several projects side by side.
