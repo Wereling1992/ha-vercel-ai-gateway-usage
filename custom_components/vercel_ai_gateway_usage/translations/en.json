@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add Vercel AI Gateway API Key",
+        "description": "Enter a name for this API key and paste the key. The key is verified against Vercel AI Gateway before the entry is created.",
+        "data": {
+          "name": "Name",
+          "api_key": "API key",
+          "scan_interval": "Scan interval (seconds)"
+        },
+        "data_description": {
+          "name": "Shown as the device name, e.g. sensor.<name>_balance.",
+          "api_key": "Vercel AI Gateway API key. Stored only in this Home Assistant config entry.",
+          "scan_interval": "How often to poll Vercel AI Gateway. Minimum 60 seconds."
+        }
+      }
+    },
+    "error": {
+      "required": "This field is required.",
+      "invalid_auth": "Invalid API key. Please check the key and try again.",
+      "cannot_connect": "Could not connect to Vercel AI Gateway. Check your network and try again.",
+      "invalid_response": "Vercel AI Gateway returned an unexpected response.",
+      "scan_interval_too_low": "Scan interval must be at least 60 seconds.",
+      "unknown": "Unexpected error. Check the Home Assistant logs for details."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Vercel AI Gateway Usage Options",
+        "description": "Change how often this API key is polled. The new interval takes effect immediately.",
+        "data": {
+          "scan_interval": "Scan interval (seconds)"
+        },
+        "data_description": {
+          "scan_interval": "How often to poll Vercel AI Gateway. Minimum 60 seconds."
+        }
+      }
+    },
+    "error": {
+      "scan_interval_too_low": "Scan interval must be at least 60 seconds."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "balance": {
+        "name": "Balance"
+      },
+      "total_used": {
+        "name": "Total Used"
+      }
+    }
+  }
+}
