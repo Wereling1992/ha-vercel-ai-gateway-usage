@@ -1,8 +1,6 @@
+<img src="custom_components/vercel_ai_gateway_usage/brand/icon@2x.png" width="128" alt="Vercel AI Gateway Usage icon">
+
 # Vercel AI Gateway Usage
-
-![Vercel AI Gateway Usage](custom_components/vercel_ai_gateway_usage/icon.png)
-
-![Vercel AI Gateway Usage](custom_components/vercel_ai_gateway_usage/brand.png)
 
 A Home Assistant custom integration that shows how much credit each **Vercel AI Gateway** API key has left and how much it has spent, as two USD sensors.
 
