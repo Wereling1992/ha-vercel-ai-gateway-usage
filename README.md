@@ -1,5 +1,9 @@
 # Vercel AI Gateway Usage
 
+![Vercel AI Gateway Usage](custom_components/vercel_ai_gateway_usage/icon.png)
+
+![Vercel AI Gateway Usage](custom_components/vercel_ai_gateway_usage/brand.png)
+
 A Home Assistant custom integration that shows how much credit each **Vercel AI Gateway** API key has left and how much it has spent, as two USD sensors.
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)

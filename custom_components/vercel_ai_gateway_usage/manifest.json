@@ -1,7 +1,7 @@
 {
   "domain": "vercel_ai_gateway_usage",
   "name": "Vercel AI Gateway Usage",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "documentation": "https://github.com/Wereling1992/ha-vercel-ai-gateway-usage",
   "issue_tracker": "https://github.com/Wereling1992/ha-vercel-ai-gateway-usage/issues",
   "codeowners": [
